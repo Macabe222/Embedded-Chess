@@ -77,7 +77,7 @@ static bool findTo(uint64_t placed, uint64_t captured, uint8_t& to, uint8_t from
             to = findBitIndex(placed);
             return true;
         }
-        // Castling moves two pieces new squares, find the kings square
+        // Castling moves two pieces to new squares, return the kings square
         for (uint8_t sq = 0; sq < 64; sq++) {
             if (placed & (1ULL << sq) && ((sq == from +2) || (sq == from -2))) {
                 to = sq;
@@ -163,12 +163,13 @@ int main () {
                     moveResult = tryPos.tryMove(move);
 
                     if (moveResult == MoveType::legal) {
-                        // Wait for the rook to be placed back
+                        // Wait for the rook to be placed back in case of castling
                         if (currBoard == tryPos.occupancy()) {
                             currPos = tryPos;
                             emptied  = 0;
                         }
                     }
+                    // Illegal moves, display to LCD
                     else {
                         switch (moveResult) {
                             case MoveType::checkmate:

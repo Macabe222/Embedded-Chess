@@ -5,7 +5,7 @@
 #define MISO PB3 // Serial output from the shift registers
 #define MOSI PB2 // Serial input to the shift registers, not used but still set as output
 #define SCK PB1 // Serial clock
-#define SS PB0 // not actually used but we want to set it as an output so the microcontroller doesnt watch it
+#define SS PB0 // Not actually used but need to set it as an output so the microcontroller doesnt watch it
 
 void initSPI() {
     // Load bit, SCK, and SS as outputs to the shift registers
@@ -15,7 +15,7 @@ void initSPI() {
     PORTB |= (1 << LOAD_BIT); // Load idles high, i.e. not loading
 
     // Enable SPI, set microcontroller to master, set clock to idle high,
-    // first bit lands in bit 0, and clock frequency 250 kHz
+    // first bit to bit 0, and clock frequency 250 kHz
     SPCR |= (1 << SPE) | (1 << MSTR) | (1 << CPOL) | (1 << DORD) | (1 << SPR1);
 
 }

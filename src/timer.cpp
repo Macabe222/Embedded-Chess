@@ -3,8 +3,6 @@
 
 #include "timer.h"
 
-/* Initialize timer 0, you should not turn the timer on here.
-* You will need to use CTC mode */
 void initTimer0(){
     TCCR0A = (1 << WGM01); // Initialize timer0 in CTC mode (allows it to compare)
     TCCR0B = (1 << CS02) | (1 << CS00); // Prescale by 1/1024

@@ -34,7 +34,7 @@ static bool parseUInt(const char*& p, uint16_t& out) {
 }
 
 bool Position::fromFEN(const char* fen) {
-    // Make a temp position bc we only want to update the position on a valid board position
+    // Make a temp position bc only want to update the position on a valid board position
     Position temp;
     const char* p = fen;
     int row = 0, file = 0;   // FEN starts at a8, which is now board[0]
@@ -122,6 +122,7 @@ bool Position::fromFEN(const char* fen) {
 }
 
 #ifndef __AVR__
+// Only used for testing, can't include in code sent to the microcontroller
 void Position::print(){
     static const char chars[] = ".KQPBNRkqpbnr";
 
@@ -159,15 +160,15 @@ void Position::print(){
 #endif
 
 void Position::applyMove(Move& move) {
-    Piece movePiece    = board[move.from];
+    Piece movePiece = board[move.from];
     Piece capturePiece = board[move.to];
     bool isPawn = (movePiece == Piece::whitePawn || movePiece == Piece::blackPawn);
     bool isKing = (movePiece == Piece::whiteKing || movePiece == Piece::blackKing);
     int8_t diff = move.to - move.from;
 
-    bool isCastle    = isKing && (diff == 2 || diff == -2);
+    bool isCastle = isKing && (diff == 2 || diff == -2);
     bool isEnPassant = isPawn && move.to == enPassantSquare;
-    bool isPromote   = isPawn && (move.to < 8 || move.to >= 56);   // row 0 or row 7
+    bool isPromote = isPawn && (move.to < 8 || move.to >= 56);   // row 0 or row 7
 
     // Castle rights
     if (movePiece == Piece::whiteKing) castleRights &= ~0b0011;
@@ -177,10 +178,10 @@ void Position::applyMove(Move& move) {
     if (move.from == 7  || move.to == 7)  castleRights &= ~0b0100;  // h8: black kingside
     if (move.from == 0  || move.to == 0)  castleRights &= ~0b1000;  // a8: black queenside
 
-    board[move.to]   = movePiece;
+    board[move.to] = movePiece;
     board[move.from] = Piece::empty;
 
-    // Autoqueen (maybe change later)
+    // Autoqueen
     if (isPromote) {
         board[move.to] = (turn == Color::white) ? Piece::whiteQueen : Piece::blackQueen;
     }
@@ -225,7 +226,7 @@ uint8_t findKingSquare(Position& position, Color side) {
 
 // Given a position return true if in check
 bool inCheck(Position& position, Color side) {
-    Piece enemyRook  = (side == Color::white) ? Piece::blackRook  : Piece::whiteRook;
+    Piece enemyRook = (side == Color::white) ? Piece::blackRook  : Piece::whiteRook;
     Piece enemyQueen = (side == Color::white) ? Piece::blackQueen : Piece::whiteQueen;
     Piece enemyBishop = (side == Color::white) ? Piece::blackBishop : Piece::whiteBishop;
     Piece enemyPawn = (side == Color::white) ? Piece::blackPawn : Piece::whitePawn;
@@ -375,6 +376,7 @@ bool openPath(Position& position, Move& move) {
     return true;
 }
 
+// Given a move return true if legal
 bool validPieceMovement(Position& position, Move& move) {
     Piece movePiece = position.board[move.from];
     int8_t diff = move.to - move.from;
@@ -431,12 +433,14 @@ bool validPieceMovement(Position& position, Move& move) {
     }
 }
 
+// Helper function for tryMoveInner()
 bool isCastle(Position& position, Move& move) {
     Piece piece = position.board[move.from];
     int8_t diff = move.to - move.from;
     return (piece == Piece::whiteKing || piece == Piece::blackKing) && (diff == 2 || diff == -2);
 }
 
+// Given a move return true if it is a legal castle
 bool validCastle(Position& position, Move& move) {
     int8_t diff = move.to - move.from;
     Piece king = position.board[move.from];
@@ -445,7 +449,7 @@ bool validCastle(Position& position, Move& move) {
     // Check castling rights
     uint8_t right;
     if (white) right = (diff == 2) ? (1 << 0) : (1 << 1);
-    else       right = (diff == 2) ? (1 << 2) : (1 << 3);
+    else right = (diff == 2) ? (1 << 2) : (1 << 3);
     if (!(position.castleRights & right)) return false;
 
     // Rook and king need to be on the start squares
@@ -473,6 +477,7 @@ bool validCastle(Position& position, Move& move) {
     return true;
 }
 
+// Return piece color
 Color colorOf(Piece piece) {
     switch (piece) {
         case Piece::whiteKing: return Color::white; break;
@@ -493,7 +498,7 @@ Color colorOf(Piece piece) {
     return Color::empty;
 }
 
-// Detects checkmate and stalemates by iterating all possible moves and if any
+// Detects checkmate and stalemates by iterating over all possible moves and if any
 // of them are legal returning MoveType::legal, otherwise checks if the the king is
 // in check, if it is return checkmate, otherwise return stalemate
 MoveType isGameOver(Position& position) {
@@ -517,6 +522,7 @@ MoveType isGameOver(Position& position) {
 
 }
 
+// Given a move return if it is legal or illegal (and what kind of illegal move)
 MoveType Position::tryMoveInner(Move& move) {
     Position tempBoard = *this;
     Piece movePiece = board[move.from];
@@ -543,6 +549,7 @@ MoveType Position::tryMoveInner(Move& move) {
 
 }
 
+// Calls tryMoveInner() and if the move was legal check for checkmate and stalemate
 MoveType Position::tryMove(Move& move) {
     MoveType moveResult = tryMoveInner(move);
     if (moveResult != MoveType::legal) return moveResult;
