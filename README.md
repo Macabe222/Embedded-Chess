@@ -1,3 +1,5 @@
+# Embedded Chess
+
 <img width="5712" height="4284" alt="IMG_3964" src="https://github.com/user-attachments/assets/073097c7-1119-47a4-8683-effb9aeb6fee" />
 
 # How It Works
@@ -5,8 +7,8 @@
 A Hall effect sensor under each square reads digital low when a piece with a magnet is placed above it. These readings are stored 
 in 8 daisy-chained shift registers, one for each rank of the chess board. Every 10 ms the values stored in the shift register are shifted
 into the microcontroller and interpreted into piece movements in a custom C++ program. These movements are checked for illegal moves, 
-checkmates, and stalemates. On an illegal move, the position is stopped at the position of the most recent legal move and waits for the 
-move to be undone then allowing for the game to go on.
+checkmates, and stalemates. On an illegal move, the position is frozen at the most recent legal move and waits for the 
+move to be undone then allowing for the game to continue.
 
 # Diagrams
 
