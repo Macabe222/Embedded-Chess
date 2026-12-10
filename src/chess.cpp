@@ -234,8 +234,8 @@ bool inCheck(Position& position, Color side) {
     Piece enemyKing = (side == Color::white) ? Piece::blackKing : Piece::whiteKing;
 
     // Rank: right first, then left
-    uint8_t kingSquare = findKingSquare(position, side);
-    uint8_t square = kingSquare;
+    int8_t kingSquare = findKingSquare(position, side);
+    int8_t square = kingSquare;
     int8_t direction = 1;
     while (true) {
         bool atEdge = (direction == 1) ? (square % 8 == 7) : (square % 8 == 0);
@@ -355,7 +355,6 @@ bool inCheck(Position& position, Color side) {
 
 bool openPath(Position& position, Move& move) {
     Piece movePiece = position.board[move.from];
-    int8_t diff = move.to - move.from;
     uint8_t square = move.from;
     int8_t rowChange  = move.to / 8 - move.from / 8;
     int8_t fileChange = move.to % 8 - move.from % 8;
